@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mi Rutina Pro</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273449;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.15);
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.12);
+      --amber: #d97706;
+      --red: #dc2626;
+      --purple: #7c3aed;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+      line-height: 1.4;
+    }
+    .app { max-width: 520px; margin: 0 auto; padding: 14px 14px 24px; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    header h1 { font-size: 1.35rem; margin: 0; letter-spacing: -0.02em; }
+    header p { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .day-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .day-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 2px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+    .day-pill .dname { font-size: 0.68rem; text-transform: uppercase; font-weight: 600; }
+    .day-pill .dnum { font-size: 0.95rem; font-weight: 700; margin-top: 2px; color: var(--text); }
+    .day-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .day-pill.active .dnum { color: #fff; }
+    .day-pill .ddot {
+      width: 5px; height: 5px; border-radius: 50%; margin: 4px auto 0;
+      background: transparent;
+    }
+    .day-pill.done .ddot { background: var(--green); }
+    .day-pill.partial .ddot { background: var(--amber); }
+    .day-pill.active.done .ddot, .day-pill.active.partial .ddot { background: #fff; }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .ring-wrap { position: relative; width: 84px; height: 84px; flex-shrink: 0; }
+    .ring-text {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.05rem;
+    }
+    .ring-text span { font-size: 0.65rem; font-weight: 600; color: var(--muted); }
+    .hero-info { flex: 1; }
+    .hero-title { font-size: 1rem; font-weight: 700; margin: 0 0 4px; }
+    .hero-sub { font-size: 0.82rem; color: var(--muted); margin: 0 0 8px; }
+    .bar-bg {
+      height: 8px; width: 100%; background: var(--card-2);
+      border-radius: 999px; overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; background: linear-gradient(90deg, var(--accent), var(--green));
+      border-radius: 999px; transition: width 0.3s ease;
+    }
+    .sec-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px;
+    }
+    .sec-title { font-size: 0.98rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .sec-pts { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
+    .task {
+      display: flex; align-items: center; gap: 11px;
+      padding: 11px 10px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid transparent;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .task:last-child { margin-bottom: 0; }
+    .task.completed {
+      background: var(--green-soft);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+    .check {
+      width: 26px; height: 26px; border-radius: 8px;
+      border: 2px solid var(--muted);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 0.9rem; font-weight: 800; color: #fff;
+      transition: all 0.15s ease;
+    }
+    .task.completed .check {
+      background: var(--green); border-color: var(--green);
+    }
+    .task-body { flex: 1; min-width: 0; }
+    .task-name { font-size: 0.92rem; font-weight: 600; }
+    .task.completed .task-name { text-decoration: line-through; opacity: 0.78; }
+    .task-meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .task-pts {
+      font-size: 0.78rem; font-weight: 700;
+      color: var(--accent); background: var(--accent-soft);
+      padding: 4px 8px; border-radius: 8px; white-space: nowrap;
+    }
+    .task.completed .task-pts { color: var(--green); background: rgba(34,197,94,0.18); }
+
+    .seg {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 4px; border-radius: 12px; margin-bottom: 12px;
+    }
+    .seg button {
+      border: none; background: transparent; color: var(--muted);
+      font-weight: 700; font-size: 0.85rem; padding: 9px;
+      border-radius: 9px; cursor: pointer;
+    }
+    .seg button.active { background: var(--accent); color: #fff; }
+
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .kpi-label { font-size: 0.75rem; color: var(--muted); }
+    .kpi-val { font-size: 1.35rem; font-weight: 800; margin-top: 2px; }
+    .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .rank-box {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px; border-radius: 14px;
+      background: var(--card-2); border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .rank-name { font-size: 1.15rem; font-weight: 800; }
+
+    .chart-bars {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px;
+      align-items: end; height: 130px; padding-top: 12px;
+    }
+    .cb-col { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+    .cb-val { font-size: 0.65rem; color: var(--muted); font-weight: 700; }
+    .cb-bar-wrap { width: 100%; max-width: 28px; height: 84px; background: var(--card-2); border-radius: 8px; display: flex; align-items: end; overflow: hidden; }
+    .cb-bar { width: 100%; background: var(--accent); border-radius: 8px 8px 0 0; transition: height 0.3s ease; }
+    .cb-lbl { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+
+    .heatmap {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 8px;
+    }
+    .hm-cell {
+      aspect-ratio: 1; border-radius: 8px; background: var(--card-2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700; color: var(--muted);
+    }
+    .hm-1 { background: rgba(56, 189, 248, 0.25); color: var(--text); }
+    .hm-2 { background: rgba(56, 189, 248, 0.55); color: #fff; }
+    .hm-3 { background: rgba(34, 197, 94, 0.78); color: #fff; }
+    .hm-4 { background: #16a34a; color: #fff; }
+
+    .btn {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: none; font-size: 0.9rem; font-weight: 700;
+      cursor: pointer; margin-bottom: 8px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-sm { width: auto; padding: 6px 10px; font-size: 0.76rem; margin: 0; border-radius: 8px; }
+
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card-2);
+      color: var(--text); font-size: 0.9rem;
+    }
+    .days-check { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+    .days-check label {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--card-2); border: 1px solid var(--border);
+      padding: 6px 8px; border-radius: 8px; margin: 0; font-size: 0.75rem; color: var(--text);
+    }
+    .days-check input { width: auto; margin: 0; }
+
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--card); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    nav button {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 0.72rem; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      cursor: pointer; padding: 4px;
+    }
+    nav button .ico { font-size: 1.25rem; }
+    nav button.active { color: var(--accent); }
+
+    .hidden { display: none !important; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 50;
+    }
+    .modal {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; width: 100%; max-width: 420px;
+      padding: 18px; max-height: 88vh; overflow-y: auto;
+    }
+    .modal h3 { margin: 0 0 10px; font-size: 1.05rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Mi Rutina Pro</h1>
+        <p id="headerDate">Cargando...</p>
+      </div>
+      <div class="badge" id="streakBadge">🔥 0 días</div>
+    </header>
+
+    <!-- TAB HOY -->
+    <main id="tab-today">
+      <div class="day-strip" id="dayStrip"></div>
+      <div class="card hero">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 84 84" width="84" height="84">
+            <circle cx="42" cy="42" r="35" fill="none" stroke="var(--card-2)" stroke-width="8"></circle>
+            <circle id="ringCircle" cx="42" cy="42" r="35" fill="none" stroke="var(--green)" stroke-width="8"
+              stroke-linecap="round" stroke-dasharray="219.9" stroke-dashoffset="219.9"
+              transform="rotate(-90 42 42)"></circle>
+          </svg>
+          <div class="ring-text" id="ringPct">0%<span>HECHO</span></div>
+        </div>
+        <div class="hero-info">
+          <p class="hero-title" id="heroTitle">0 / 0 puntos</p>
+          <p class="hero-sub" id="heroSub">0 de 0 tareas completadas</p>
+          <div class="bar-bg"><div class="bar-fill" id="heroBar" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div id="sectionsContainer"></div>
+    </main>
+
+    <!-- TAB ESTADISTICAS -->
+    <main id="tab-stats" class="hidden">
+      <div class="seg">
+        <button id="segWeek" class="active" onclick="setStatsRange('week')">Últimos 7 días</button>
+        <button id="segMonth" onclick="setStatsRange('month')">Este mes</button>
+      </div>
+
+      <div class="rank-box">
+        <div>
+          <div class="kpi-label">Rango del periodo</div>
+          <div class="rank-name" id="rankName">🥉 Bronce</div>
+        </div>
+        <div style="text-align:right">
+          <div class="kpi-label">Cumplimiento de meta</div>
+          <div class="kpi-val" id="goalPct">0%</div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Puntos acumulados</div>
+          <div class="kpi-val" id="statPoints">0</div>
+          <div class="kpi-sub" id="statGoalText">Meta: 0 pts</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Tareas completadas</div>
+          <div class="kpi-val" id="statTasks">0</div>
+          <div class="kpi-sub" id="statRate">0% efectividad</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:4px">📊 Últimos 7 días</div>
+        <div class="chart-bars" id="weekChart"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:10px">📂 Progreso por sección</div>
+        <div id="sectionStats"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">🗓️ Mapa de calor mensual</div>
+        <div class="heatmap" id="heatmap"></div>
+      </div>
+    </main>
+
+    <!-- TAB CONFIGURAR -->
+    <main id="tab-config" class="hidden">
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:6px">🎯 Metas de puntuación</div>
+        <div class="row">
+          <div>
+            <label for="goalWeekInput">Meta semanal (pts)</label>
+            <input type="number" id="goalWeekInput" min="10" step="10" />
+          </div>
+          <div>
+            <label for="goalMonthInput">Meta mensual (pts)</label>
+            <input type="number" id="goalMonthInput" min="50" step="10" />
+          </div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:10px" onclick="saveGoals()">Guardar metas</button>
+      </div>
+
+      <div class="card">
+        <div class="sec-header">
+          <div class="sec-title">📋 Mis tareas por horario</div>
+          <button class="btn btn-primary btn-sm" onclick="openTaskModal()">+ Tarea</button>
+        </div>
+        <div id="configTasks"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:10px">⚙️ Opciones y respaldo</div>
+        <button class="btn btn-secondary" onclick="toggleTheme()">Cambiar tema claro / oscuro</button>
+        <button class="btn btn-secondary" onclick="exportBackup()">Exportar respaldo JSON</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">Importar respaldo JSON</button>
+        <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)" />
+        <button class="btn btn-danger" onclick="confirmReset()">Reiniciar todos los datos</button>
+      </div>
+    </main>
+  </div>
+
+  <nav class="bottom-nav">
+    <button id="nav-today" class="active" onclick="switchTab('today')"><span class="ico">✅</span>Hoy</button>
+    <button id="nav-stats" onclick="switchTab('stats')"><span class="ico">📊</span>Estadísticas</button>
+    <button id="nav-config" onclick="switchTab('config')"><span class="ico">⚙️</span>Configurar</button>
+  </nav>
+
+  <!-- MODAL TAREA -->
+  <div id="taskModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="taskModalTitle">Nueva tarea</h3>
+      <input type="hidden" id="editTaskId" />
+      <label>Nombre de la tarea</label>
+      <input type="text" id="tName" placeholder="Ej. Lectura diaria de la Biblia" />
+      <label>Horario</label>
+      <input type="text" id="tTime" placeholder="Ej. 9:00 p. m. - 9:30 p. m." />
+      <div class="row">
+        <div>
+          <label>Sección</label>
+          <select id="tSection"></select>
+        </div>
+        <div>
+          <label>Puntos</label>
+          <input type="number" id="tPoints" min="1" value="15" />
+        </div>
+      </div>
+      <label>Días que aplica (0=Dom, 1=Lun ... 6=Sáb)</label>
+      <div class="days-check" id="tDaysWrap"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn btn-secondary" style="margin:0" onclick="closeTaskModal()">Cancelar</button>
+        <button class="btn btn-primary" style="margin:0" onclick="saveTask()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMAR RESET -->
+  <div id="resetModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Reiniciar datos</h3>
+      <p class="muted" style="margin-bottom:14px">Se borrará tu historial y se cargará de nuevo tu horario definitivo aprobado.</p>
+      <div class="row">
+        <button class="btn btn-secondary" style="margin:0" onclick="document.getElementById('resetModal').classList.add('hidden')">Cancelar</button>
+        <button class="btn btn-danger" style="margin:0" onclick="doReset()">Sí, reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "mi_rutina_pro_v2";
+    const DAY_LABELS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+    function defaultData() {
+      return {
+        theme: "dark",
+        goals: { week: 1150, month: 4600 },
+        sections: [
+          { id: "esp", name: "Espiritualidad a mi Dios", icon: "🙏" },
+          { id: "neg", name: "Trabajo y Negocio (Jesmib)", icon: "☕" },
+          { id: "cpo", name: "Fortalecer mi cuerpo", icon: "💪" },
+          { id: "ase", name: "Aseos personales", icon: "🚿" }
+        ],
+        tasks: [
+          // 🙏 Espiritualidad a mi Dios
+          { id: "t1", sectionId: "esp", name: "Texto diario de la Biblia", time: "5:40 a. m. – 6:00 a. m.", points: 15, days: [0,1,2,3,4,5,6] },
+          { id: "t2", sectionId: "esp", name: "Preparación espiritual (1 h 30 min)", time: "5:00 p. m. – 6:30 p. m.", points: 25, days: [1,2,4,5] },
+          { id: "t3", sectionId: "esp", name: "Reunión cristiana", time: "6:45 p. m. – 8:30 p. m.", points: 30, days: [3] },
+          { id: "t4", sectionId: "esp", name: "Reunión cristiana", time: "4:00 p. m. – 6:00 p. m.", points: 30, days: [6] },
+          { id: "t5", sectionId: "esp", name: "Lectura diaria de la Biblia", time: "9:00 p. m. – 9:30 p. m.", points: 15, days: [0,1,2,3,4,5,6] },
+
+          // ☕ Trabajo y Negocio (Jesmib)
+          { id: "t6", sectionId: "neg", name: "Alistar productos para las ventas", time: "6:30 a. m. – 7:20 a. m.", points: 15, days: [0,1,2,3,4,5,6] },
+          { id: "t7", sectionId: "neg", name: "Ventas y compras", time: "7:20 a. m. – 11:30 a. m.", points: 30, days: [0,1,2,3,4,5,6] },
+          { id: "t8", sectionId: "neg", name: "Lavar termos", time: "11:30 a. m. – 12:30 p. m.", points: 15, days: [0,1,2,3,4,5,6] },
+          { id: "t9", sectionId: "neg", name: "Tareas de mejorar el negocio o la casa", time: "2:00 p. m. – 4:30 p. m.", points: 20, days: [1,2,3,4,5] },
+          { id: "t10", sectionId: "neg", name: "Tareas de mejorar el negocio o la casa (sábado)", time: "2:00 p. m. – 3:30 p. m.", points: 15, days: [6] },
+
+          // 💪 Fortalecer mi cuerpo
+          { id: "t11", sectionId: "cpo", name: "Dormir (7 h 20 min)", time: "10:00 p. m. – 5:20 a. m.", points: 20, days: [0,1,2,3,4,5,6] },
+          { id: "t12", sectionId: "cpo", name: "Almuerzo y descanso", time: "12:30 p. m. – 2:00 p. m.", points: 10, days: [0,1,2,3,4,5,6] },
+          { id: "t13", sectionId: "cpo", name: "Ejercicio (2 horas)", time: "6:30 p. m. – 8:30 p. m.", points: 30, days: [1,2,4,5] },
+
+          // 🚿 Aseos personales
+          { id: "t14", sectionId: "ase", name: "Aseos personales de la mañana", time: "6:00 a. m. – 6:30 a. m.", points: 10, days: [0,1,2,3,4,5,6] },
+          { id: "t15", sectionId: "ase", name: "Lavar ropa", time: "4:30 p. m. – 5:00 p. m.", points: 10, days: [1,2,4,5] },
+          { id: "t16", sectionId: "ase", name: "Lavar ropa / alistarse", time: "5:00 p. m. – 6:30 p. m.", points: 10, days: [3] },
+          { id: "t17", sectionId: "ase", name: "Baño y cena", time: "8:30 p. m. – 9:00 p. m.", points: 10, days: [0,1,2,3,4,5,6] },
+          { id: "t18", sectionId: "ase", name: "Preparación para dormir", time: "9:30 p. m. – 10:00 p. m.", points: 10, days: [0,1,2,3,4,5,6] }
+        ],
+        logs: {}
+      };
+    }
+
+    function dateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultData();
+        return JSON.parse(raw);
+      } catch (e) {
+        return defaultData();
+      }
+    }
+
+    let state = loadData();
+    let selectedDate = new Date();
+    let statsRange = "week";
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme || "dark");
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveData();
+      applyTheme();
+    }
+
+    function tasksForDate(d) {
+      const dow = d.getDay();
+      return state.tasks.filter(t => !t.days || t.days.includes(dow));
+    }
+
+    function calcDayStats(d) {
+      const k = dateKey(d);
+      const dayLog = state.logs[k] || {};
+      const dayTasks = tasksForDate(d);
+      let donePts = 0, totalPts = 0, doneCount = 0;
+      dayTasks.forEach(t => {
+        totalPts += Number(t.points) || 0;
+        if (dayLog[t.id]) {
+          donePts += Number(t.points) || 0;
+          doneCount++;
+        }
+      });
+      const pct = totalPts ? Math.round((donePts / totalPts) * 100) : 0;
+      return { donePts, totalPts, doneCount, totalCount: dayTasks.length, pct };
+    }
+
+    function calcGeneralStreak() {
+      let streak = 0;
+      let d = new Date();
+      for (let i = 0; i < 365; i++) {
+        const s = calcDayStats(d);
+        if (s.doneCount > 0) streak++;
+        else if (i > 0) break;
+        d.setDate(d.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function calcTaskStreak(taskId) {
+      let streak = 0;
+      let d = new Date();
+      for (let i = 0; i < 120; i++) {
+        const dow = d.getDay();
+        const task = state.tasks.find(t => t.id === taskId);
+        if (task && (!task.days || task.days.includes(dow))) {
+          const k = dateKey(d);
+          if (state.logs[k] && state.logs[k][taskId]) streak++;
+          else if (i > 0) break;
+        }
+        d.setDate(d.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function renderDayStrip() {
+      const wrap = document.getElementById("dayStrip");
+      wrap.innerHTML = "";
+      const today = new Date();
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const k = dateKey(d);
+        const isSel = k === dateKey(selectedDate);
+        const st = calcDayStats(d);
+        const cls = ["day-pill"];
+        if (isSel) cls.push("active");
+        if (st.pct >= 100 && st.totalCount > 0) cls.push("done");
+        else if (st.doneCount > 0) cls.push("partial");
+
+        const el = document.createElement("div");
+        el.className = cls.join(" ");
+        el.innerHTML = `<div class="dname">${DAY_LABELS[d.getDay()]}</div><div class="dnum">${d.getDate()}</div><div class="ddot"></div>`;
+        el.onclick = () => { selectedDate = d; renderToday(); };
+        wrap.appendChild(el);
+      }
+    }
+
+    function toggleTask(taskId) {
+      const k = dateKey(selectedDate);
+      if (!state.logs[k]) state.logs[k] = {};
+      state.logs[k][taskId] = !state.logs[k][taskId];
+      if (!state.logs[k][taskId]) delete state.logs[k][taskId];
+      saveData();
+      renderToday();
+    }
+
+    function renderToday() {
+      applyTheme();
+      const opts = { weekday: "long", day: "numeric", month: "long" };
+      document.getElementById("headerDate").textContent = selectedDate.toLocaleDateString("es-CO", opts);
+      document.getElementById("streakBadge").textContent = `🔥 ${calcGeneralStreak()} días`;
+
+      renderDayStrip();
+      const st = calcDayStats(selectedDate);
+      const circ = 219.9;
+      document.getElementById("ringCircle").style.strokeDashoffset = circ - (circ * st.pct) / 100;
+      document.getElementById("ringPct").innerHTML = `${st.pct}%<span>HECHO</span>`;
+      document.getElementById("heroTitle").textContent = `${st.donePts} / ${st.totalPts} puntos`;
+      document.getElementById("heroSub").textContent = `${st.doneCount} de ${st.totalCount} tareas completadas`;
+      document.getElementById("heroBar").style.width = `${st.pct}%`;
+
+      const cont = document.getElementById("sectionsContainer");
+      cont.innerHTML = "";
+      const dayLog = state.logs[dateKey(selectedDate)] || {};
+      const dayTasks = tasksForDate(selectedDate);
+
+      state.sections.forEach(sec => {
+        const sTasks = dayTasks.filter(t => t.sectionId === sec.id);
+        if (!sTasks.length) return;
+        const donePts = sTasks.reduce((a, t) => a + (dayLog[t.id] ? t.points : 0), 0);
+        const totPts = sTasks.reduce((a, t) => a + t.points, 0);
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<div class="sec-header">
+          <div class="sec-title"><span>${sec.icon}</span>${sec.name}</div>
+          <div class="sec-pts">${donePts} / ${totPts} pts</div>
+        </div>`;
+
+        sTasks.forEach(t => {
+          const done = !!dayLog[t.id];
+          const tStreak = calcTaskStreak(t.id);
+          const row = document.createElement("div");
+          row.className = "task" + (done ? " completed" : "");
+          row.innerHTML = `
+            <div class="check">${done ? "✓" : ""}</div>
+            <div class="task-body">
+              <div class="task-name">${t.name}</div>
+              <div class="task-meta">
+                <span>🕒 ${t.time || "Flexible"}</span>
+                ${tStreak > 0 ? `<span>🔥 ${tStreak}d</span>` : ""}
+              </div>
+            </div>
+            <div class="task-pts">+${t.points} pts</div>
+          `;
+          row.onclick = () => toggleTask(t.id);
+          card.appendChild(row);
+        });
+        cont.appendChild(card);
+      });
+    }
+
+    function setStatsRange(r) {
+      statsRange = r;
+      document.getElementById("segWeek").classList.toggle("active", r === "week");
+      document.getElementById("segMonth").classList.toggle("active", r === "month");
+      renderStats();
+    }
+
+    function getRank(pct) {
+      if (pct >= 95) return "💎 Diamante";
+      if (pct >= 75) return "🥇 Oro";
+      if (pct >= 45) return "🥈 Plata";
+      return "🥉 Bronce";
+    }
+
+    function renderStats() {
+      const today = new Date();
+      let dates = [];
+      if (statsRange === "week") {
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          dates.push(d);
+        }
+      } else {
+        const y = today.getFullYear(), m = today.getMonth();
+        const daysInM = today.getDate();
+        for (let day = 1; day <= daysInM; day++) dates.push(new Date(y, m, day));
+      }
+
+      let pts = 0, doneTasks = 0, totalTasks = 0;
+      const secTotals = {};
+      state.sections.forEach(s => secTotals[s.id] = { done: 0, total: 0 });
+
+      dates.forEach(d => {
+        const log = state.logs[dateKey(d)] || {};
+        tasksForDate(d).forEach(t => {
+          totalTasks++;
+          secTotals[t.sectionId].total += t.points;
+          if (log[t.id]) {
+            pts += t.points;
+            doneTasks++;
+            secTotals[t.sectionId].done += t.points;
+          }
+        });
+      });
+
+      const goal = statsRange === "week" ? state.goals.week : state.goals.month;
+      const gPct = goal > 0 ? Math.min(100, Math.round((pts / goal) * 100)) : 0;
+      const rate = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+
+      document.getElementById("rankName").textContent = getRank(gPct);
+      document.getElementById("goalPct").textContent = `${gPct}%`;
+      document.getElementById("statPoints").textContent = pts;
+      document.getElementById("statGoalText").textContent = `Meta: ${goal} pts`;
+      document.getElementById("statTasks").textContent = doneTasks;
+      document.getElementById("statRate").textContent = `${rate}% efectividad`;
+
+      // Week chart
+      const wc = document.getElementById("weekChart");
+      wc.innerHTML = "";
+      let weekDates = [];
+      let maxPts = 10;
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const st = calcDayStats(d);
+        maxPts = Math.max(maxPts, st.totalPts);
+        weekDates.push({ d, st });
+      }
+      weekDates.forEach(({ d, st }) => {
+        const h = Math.round((st.donePts / maxPts) * 100);
+        const col = document.createElement("div");
+        col.className = "cb-col";
+        col.innerHTML = `
+          <div class="cb-val">${st.donePts}</div>
+          <div class="cb-bar-wrap"><div class="cb-bar" style="height:${h}%"></div></div>
+          <div class="cb-lbl">${DAY_LABELS[d.getDay()]}</div>
+        `;
+        wc.appendChild(col);
+      });
+
+      // Section progress
+      const ss = document.getElementById("sectionStats");
+      ss.innerHTML = "";
+      state.sections.forEach(s => {
+        const v = secTotals[s.id];
+        const p = v.total ? Math.round((v.done / v.total) * 100) : 0;
+        const item = document.createElement("div");
+        item.style.marginBottom = "10px";
+        item.innerHTML = `
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px">
+            <span><strong>${s.icon} ${s.name}</strong></span>
+            <span class="muted">${v.done}/${v.total} pts (${p}%)</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${p}%"></div></div>
+        `;
+        ss.appendChild(item);
+      });
+
+      // Monthly heatmap
+      const hm = document.getElementById("heatmap");
+      hm.innerHTML = "";
+      const y = today.getFullYear(), m = today.getMonth();
+      const totalDays = new Date(y, m + 1, 0).getDate();
+      for (let day = 1; day <= totalDays; day++) {
+        const d = new Date(y, m, day);
+        const st = calcDayStats(d);
+        let lvl = "";
+        if (st.pct >= 90) lvl = "hm-4";
+        else if (st.pct >= 65) lvl = "hm-3";
+        else if (st.pct >= 35) lvl = "hm-2";
+        else if (st.pct > 0) lvl = "hm-1";
+        const cell = document.createElement("div");
+        cell.className = `hm-cell ${lvl}`;
+        cell.textContent = day;
+        hm.appendChild(cell);
+      }
+    }
+
+    function renderConfig() {
+      document.getElementById("goalWeekInput").value = state.goals.week;
+      document.getElementById("goalMonthInput").value = state.goals.month;
+      const wrap = document.getElementById("configTasks");
+      wrap.innerHTML = "";
+      state.tasks.forEach(t => {
+        const sec = state.sections.find(s => s.id === t.sectionId);
+        const dStr = (t.days || [0,1,2,3,4,5,6]).length === 7
+          ? "Todos los días"
+          : (t.days || []).map(i => DAY_LABELS[i]).join(", ");
+        const el = document.createElement("div");
+        el.className = "task";
+        el.style.cursor = "default";
+        el.innerHTML = `
+          <div class="task-body">
+            <div class="task-name">${sec ? sec.icon : ""} ${t.name}</div>
+            <div class="task-meta">
+              <span>${t.time || "Flexible"}</span>
+              <span>• ${dStr}</span>
+              <span>• ${t.points} pts</span>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="openTaskModal('${t.id}')">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteTask('${t.id}')">🗑</button>
+        `;
+        wrap.appendChild(el);
+      });
+    }
+
+    function saveGoals() {
+      state.goals.week = Math.max(10, Number(document.getElementById("goalWeekInput").value) || 1150);
+      state.goals.month = Math.max(50, Number(document.getElementById("goalMonthInput").value) || 4600);
+      saveData();
+      alert("Metas guardadas correctamente.");
+    }
+
+    function openTaskModal(id = null) {
+      const sel = document.getElementById("tSection");
+      sel.innerHTML = state.sections.map(s => `<option value="${s.id}">${s.icon} ${s.name}</option>`).join("");
+      const dw = document.getElementById("tDaysWrap");
+      const task = id ? state.tasks.find(t => t.id === id) : null;
+      const checkedDays = task && task.days ? task.days : [0,1,2,3,4,5,6];
+      dw.innerHTML = DAY_LABELS.map((lbl, i) => `
+        <label><input type="checkbox" value="${i}" ${checkedDays.includes(i) ? "checked" : ""}/> ${lbl}</label>
+      `).join("");
+
+      document.getElementById("editTaskId").value = id || "";
+      document.getElementById("taskModalTitle").textContent = id ? "Editar tarea" : "Nueva tarea";
+      document.getElementById("tName").value = task ? task.name : "";
+      document.getElementById("tTime").value = task ? (task.time || "") : "";
+      document.getElementById("tPoints").value = task ? task.points : 15;
+      if (task) sel.value = task.sectionId;
+      document.getElementById("taskModal").classList.remove("hidden");
+    }
+
+    function closeTaskModal() {
+      document.getElementById("taskModal").classList.add("hidden");
+    }
+
+    function saveTask() {
+      const id = document.getElementById("editTaskId").value;
+      const name = document.getElementById("tName").value.trim();
+      const time = document.getElementById("tTime").value.trim();
+      const sectionId = document.getElementById("tSection").value;
+      const points = Math.max(1, Number(document.getElementById("tPoints").value) || 10);
+      const days = Array.from(document.querySelectorAll("#tDaysWrap input:checked")).map(i => Number(i.value));
+      if (!name) return alert("Escribe un nombre para la tarea.");
+      if (!days.length) return alert("Selecciona al menos un día.");
+
+      if (id) {
+        const idx = state.tasks.findIndex(t => t.id === id);
+        if (idx >= 0) state.tasks[idx] = { ...state.tasks[idx], name, time, sectionId, points, days };
+      } else {
+        state.tasks.push({ id: "t" + Date.now(), name, time, sectionId, points, days });
+      }
+      saveData();
+      closeTaskModal();
+      renderConfig();
+      renderToday();
+    }
+
+    function deleteTask(id) {
+      if (!confirm("¿Eliminar esta tarea?")) return;
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      saveData();
+      renderConfig();
+      renderToday();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "mi_rutina_pro_respaldo.json";
+      a.click();
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          state = JSON.parse(ev.target.result);
+          saveData();
+          renderConfig();
+          renderToday();
+          alert("Respaldo importado con éxito.");
+        } catch (err) {
+          alert("Archivo JSON no válido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmReset() {
+      document.getElementById("resetModal").classList.remove("hidden");
+    }
+
+    function doReset() {
+      state = defaultData();
+      saveData();
+      document.getElementById("resetModal").classList.add("hidden");
+      renderConfig();
+      renderToday();
+    }
+
+    function switchTab(tab) {
+      ["today", "stats", "config"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`nav-${t}`).classList.toggle("active", t === tab);
+      });
+      if (tab === "today") renderToday();
+      if (tab === "stats") renderStats();
+      if (tab === "config") renderConfig();
+    }
+
+    renderToday();
+  </script>
+</body>
+</html>
